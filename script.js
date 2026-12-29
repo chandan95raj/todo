@@ -6,6 +6,8 @@ let currentView = 'all';
 let currentCategory = 'all';
 let searchQuery = '';
 let draggedId = null;
+let editingTaskId = null;
+let deletingTaskId = null;
 
 // Elements
 const taskList = document.getElementById('task-list');
@@ -23,6 +25,20 @@ const progressText = document.getElementById('progress-text');
 const progressPercent = document.getElementById('progress-percent');
 const progressFill = document.getElementById('progress-fill');
 const toastEl = document.getElementById('toast');
+
+// Modal Elements
+const editModal = document.getElementById('edit-modal');
+const editForm = document.getElementById('edit-task-form');
+const editText = document.getElementById('edit-task-text');
+const editCategory = document.getElementById('edit-task-category');
+const editPriority = document.getElementById('edit-task-priority');
+const editDue = document.getElementById('edit-task-due');
+const editCancelBtn = document.getElementById('edit-cancel-btn');
+
+const deleteModal = document.getElementById('delete-modal');
+const deletePreview = document.getElementById('delete-task-preview');
+const deleteCancelBtn = document.getElementById('delete-cancel-btn');
+const deleteConfirmBtn = document.getElementById('delete-confirm-btn');
 
 // Init Date & Theme
 const todayStr = new Date().toISOString().split('T')[0];
@@ -160,6 +176,35 @@ function escapeHtml(str) {
     }[m]));
 }
 
+// Modal Controls
+function openEditModal(task) {
+    editingTaskId = task.id;
+    editText.value = task.text;
+    editCategory.value = task.category;
+    editPriority.value = task.priority;
+    editDue.value = task.due || '';
+    editModal.hidden = false;
+    lucide.createIcons();
+    setTimeout(() => editText.focus(), 50);
+}
+
+function closeEditModal() {
+    editModal.hidden = true;
+    editingTaskId = null;
+}
+
+function openDeleteModal(task) {
+    deletingTaskId = task.id;
+    deletePreview.textContent = `"${task.text}" will be permanently removed.`;
+    deleteModal.hidden = false;
+    lucide.createIcons();
+}
+
+function closeDeleteModal() {
+    deleteModal.hidden = true;
+    deletingTaskId = null;
+}
+
 // Add Task
 taskForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -181,7 +226,7 @@ taskForm.addEventListener('submit', (e) => {
     showToast('Task added!');
 });
 
-// Task Actions (Toggle, Edit, Delete)
+// Task Actions (Toggle, Edit Modal, Delete Modal)
 taskList.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
@@ -194,19 +239,61 @@ taskList.addEventListener('click', (e) => {
         task.completed = !task.completed;
         saveTasks();
         render();
-    } else if (action === 'delete') {
-        tasks = tasks.filter((t) => t.id !== id);
-        saveTasks();
-        render();
-        showToast('Task deleted');
     } else if (action === 'edit') {
-        const updated = prompt('Edit task:', task.text);
-        if (updated && updated.trim()) {
-            task.text = updated.trim();
-            saveTasks();
-            render();
-            showToast('Task updated');
-        }
+        openEditModal(task);
+    } else if (action === 'delete') {
+        openDeleteModal(task);
+    }
+});
+
+// Edit Submit & Cancel
+editForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const updatedText = editText.value.trim();
+    if (!updatedText || !editingTaskId) return;
+
+    tasks = tasks.map((t) =>
+        t.id === editingTaskId
+            ? {
+                ...t,
+                text: updatedText,
+                category: editCategory.value,
+                priority: editPriority.value,
+                due: editDue.value,
+            }
+            : t
+    );
+
+    saveTasks();
+    render();
+    closeEditModal();
+    showToast('Task updated');
+});
+
+editCancelBtn.addEventListener('click', closeEditModal);
+editModal.addEventListener('click', (e) => {
+    if (e.target === editModal) closeEditModal();
+});
+
+// Delete Confirm & Cancel
+deleteConfirmBtn.addEventListener('click', () => {
+    if (!deletingTaskId) return;
+    tasks = tasks.filter((t) => t.id !== deletingTaskId);
+    saveTasks();
+    render();
+    closeDeleteModal();
+    showToast('Task deleted');
+});
+
+deleteCancelBtn.addEventListener('click', closeDeleteModal);
+deleteModal.addEventListener('click', (e) => {
+    if (e.target === deleteModal) closeDeleteModal();
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        if (!editModal.hidden) closeEditModal();
+        if (!deleteModal.hidden) closeDeleteModal();
     }
 });
 
