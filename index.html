@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0d9488" />
+    <title>TaskFlow — Smart To-Do</title>
+
+    <!-- Poppins Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div class="app-shell">
+        <!-- Desktop Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon"><i data-lucide="check-square"></i></div>
+                <div>
+                    <h1>TaskFlow</h1>
+                    <span>Zero-login • Auto-saved</span>
+                </div>
+            </div>
+
+            <nav class="nav-group">
+                <button class="nav-item active" data-view="all">
+                    <i data-lucide="inbox"></i> All Tasks <span class="badge" id="count-all">0</span>
+                </button>
+                <button class="nav-item" data-view="today">
+                    <i data-lucide="calendar-days"></i> Today <span class="badge" id="count-today">0</span>
+                </button>
+                <button class="nav-item" data-view="active">
+                    <i data-lucide="circle"></i> Pending <span class="badge" id="count-active">0</span>
+                </button>
+                <button class="nav-item" data-view="completed">
+                    <i data-lucide="check-circle-2"></i> Completed <span class="badge" id="count-completed">0</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-section">
+                <p class="section-label">Categories</p>
+                <div class="category-list" id="desktop-categories">
+                    <button class="cat-chip active" data-category="all">All</button>
+                    <button class="cat-chip" data-category="Personal">Personal</button>
+                    <button class="cat-chip" data-category="Work">Work</button>
+                    <button class="cat-chip" data-category="Shopping">Shopping</button>
+                    <button class="cat-chip" data-category="Health">Health</button>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <button class="util-btn" id="btn-share" title="Share / Copy List">
+                    <i data-lucide="share-2"></i> Share List
+                </button>
+                <button class="util-btn" id="btn-export" title="Download JSON Backup">
+                    <i data-lucide="download"></i> Export Backup
+                </button>
+                <label class="util-btn" for="import-file" title="Restore JSON Backup">
+                    <i data-lucide="upload"></i> Import Backup
+                    <input type="file" id="import-file" accept=".json" hidden />
+                </label>
+                <p class="dev-credit">Developed by - <strong id="dev-name">Chandan Raj</strong></p>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h2 id="view-title">All Tasks</h2>
+                    <p id="date-subtitle"></p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="icon-btn mobile-only" id="btn-share-mobile" title="Share">
+                        <i data-lucide="share-2"></i>
+                    </button>
+                    <button class="icon-btn mobile-only" id="btn-backup-mobile" title="Backup">
+                        <i data-lucide="download"></i>
+                    </button>
+                    <button class="icon-btn" id="theme-toggle" title="Toggle Dark/Light Mode">
+                        <i data-lucide="moon" id="theme-icon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Progress Card -->
+            <section class="progress-card">
+                <div class="progress-info">
+                    <span class="progress-label" id="progress-text">0 of 0 tasks done</span>
+                    <span class="progress-percent" id="progress-percent">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </section>
+
+            <!-- Quick Add Form -->
+            <form class="quick-add" id="quick-add-form">
+                <div class="input-row">
+                    <input type="text" id="task-input" placeholder="Add a new task..." autocomplete="off" />
+                    <button type="submit" class="btn-primary">
+                        <i data-lucide="plus"></i> <span>Add</span>
+                    </button>
+                </div>
+                <div class="meta-row">
+                    <select id="task-category" aria-label="Category">
+                        <option value="Personal">Personal</option>
+                        <option value="Work">Work</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Health">Health</option>
+                    </select>
+                    <select id="task-priority" aria-label="Priority">
+                        <option value="medium">Medium Priority</option>
+                        <option value="high">High Priority</option>
+                        <option value="low">Low Priority</option>
+                    </select>
+                    <input type="date" id="task-due" aria-label="Due Date" />
+                </div>
+            </form>
+
+            <!-- Search & Mobile Category Scroll -->
+            <div class="toolbar">
+                <div class="search-box">
+                    <span class="search-icon"><i data-lucide="search"></i></span>
+                    <input type="text" id="search-input" placeholder="Search tasks..." />
+                    <button type="button" class="clear-search" id="clear-search" hidden aria-label="Clear search">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <div class="mobile-categories" id="mobile-categories">
+                    <button class="cat-chip active" data-category="all">All</button>
+                    <button class="cat-chip" data-category="Personal">Personal</button>
+                    <button class="cat-chip" data-category="Work">Work</button>
+                    <button class="cat-chip" data-category="Shopping">Shopping</button>
+                    <button class="cat-chip" data-category="Health">Health</button>
+                </div>
+            </div>
+
+            <!-- Task List -->
+            <section class="task-container">
+                <ul class="task-list" id="task-list"></ul>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="empty-state" hidden>
+                    <div class="empty-icon"><i data-lucide="sparkles"></i></div>
+                    <h3>All caught up!</h3>
+                    <p>Add your first task to get started.</p>
+                </div>
+            </section>
+
+            <!-- Mobile Footer Credit -->
+            <footer class="mobile-credit mobile-only">
+                <p class="dev-credit">Developed by - <strong id="dev-name">Chandan Raj</strong></p>
+            </footer>
+        </main>
+
+        <!-- Mobile Floating Action Button (FAB) -->
+        <button class="fab mobile-only" id="fab-add" aria-label="Add Task">
+            <i data-lucide="plus"></i>
+        </button>
+
+        <!-- Mobile Bottom Navigation -->
+        <nav class="bottom-nav mobile-only">
+            <button class="bottom-item active" data-view="all">
+                <i data-lucide="inbox"></i>
+                <span>All</span>
+            </button>
+            <button class="bottom-item" data-view="today">
+                <i data-lucide="calendar-days"></i>
+                <span>Today</span>
+            </button>
+            <button class="bottom-item" data-view="active">
+                <i data-lucide="circle"></i>
+                <span>Pending</span>
+            </button>
+            <button class="bottom-item" data-view="completed">
+                <i data-lucide="check-circle-2"></i>
+                <span>Done</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- External JS -->
+    <script src="script.js"></script>
+</body>
+
+</html>
